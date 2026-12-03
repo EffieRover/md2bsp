@@ -711,9 +711,10 @@ def chunk_to_list(chunk):
     items = []                          # initialize this puppy
 
     for line in chunk.splitlines():
-
+        if line.strip() == "":          # a loose list has blank lines between items; they mean nothing here
+            continue
+            
         if ordered:                     # need to split at the '. ' to number and then rest of line
-
             number, dot, actualcontent = line.partition(". ")
             if number.isdigit():
                 items.append(actualcontent)
