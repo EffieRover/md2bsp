@@ -23,8 +23,8 @@ from datetime import date                   # short date formats ...
 from urllib.parse import urlparse, parse_qs # chops a web address into its parts (host, path, etc); parse_qs reads the ?q=stuff part
 import re                                   # pattern matching, for reading styles out of pasted HTML
 from html.parser import HTMLParser          # reads pasted HTML tag by tag
-# --- the line below caused the program to hang ---
-# from markdown_it import MarkdownIt          # reads markdown properly: knows where a heading, paragraph or list really starts and ends
+# --- the line below caused the program to hang, but we updated the import ---
+from markdown_it import MarkdownIt          # reads markdown properly: knows where a heading, paragraph or list really starts and ends
 
 # --- SETTINGS --------------------------------------------------------------------------------------------------------
 
