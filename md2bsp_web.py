@@ -659,23 +659,18 @@ def structure_bare_urls(text):
     return "\n".join(fixed_lines)               # glue the lines back into a file
 
 # --- SPLITTING THE MARKDOWN INTO CHUNKS ------------------------------------------------------------------------------
-# --- A "chunk" is a run of lines with no blank line inside it: a heading, a paragraph, or a whole list; this ---
-# --- function takes a long string of text (the whole file? *Yup*) and splits it into a list of chunk elements ---
+# --- A "chunk" is one top-level block as the markdown parser sees it: a heading, a paragraph, a whole list, a code fence ---
+# --- the parser knows where each block really starts and ends, so a heading with text right under it, or a paragraph ---
+# --- followed by a list, no longer gets glued together; this takes the whole file and returns a list of chunks ---
 
 def split_into_chunks(markdown_text):
-    finished_chunks = []                    # finished stack of taped-together content chunks
-    current_chunk = []                      # pile of stuff on the table right now
-
-    for line in markdown_text.splitlines():
-        if line.strip() != "":              # if the current line of the file has actual content in it, pile it on the table
-            current_chunk.append(line)
-        else:                               # ha! we hit an empty line. make the current pile into a finished chunk and reset
-            if current_chunk:
-                finished_chunks.append("\n".join(current_chunk))
-                current_chunk = []
-    if current_chunk:
-        finished_chunks.append("\n".join(current_chunk))
-    return finished_chunks
+    lines = markdown_text.splitlines()      # same line breaks we always used...
+    tidy_text = "\n".join(lines)            # ...handed to the parser as plain \n, so its line numbers match ours
+    chunks = []
+    for token in MarkdownIt("commonmark").parse(tidy_text):
+        if token.level == 0 and token.map:  # one token per top-level block (heading, paragraph, list...); .map is its line range
+            chunks.append("\n".join(lines[token.map[0]:token.map[1]]).strip("\n"))
+    return chunks
 
 # --- MAKING THIS A FUNCTION BECAUSE IT'S THE DEFAULT ALL OVER THE PLACE ----------------------------------------------
 # --- In each check, if it's not X, then it's a paragraph; make it a one-line function so we don't have to retype ---
