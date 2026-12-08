@@ -1,6 +1,8 @@
 import asyncio
 from pyodide.http import pyfetch
 from pyscript import document, when, window
+import micropip
+await micropip.install("markdown-it-py")   # not in Pyodide's own package list, so fetch it from PyPI here, before the engine imports it
 from md2bsp_web import (
     BOX_TYPE_CHOICES,
     CALLOUT_CHOICES,
