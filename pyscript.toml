@@ -1,3 +1,4 @@
+packages = ["micropip"]
 [files]
 "./md2bsp_web.py" = "./md2bsp_web.py"
 "./template_gcc.html" = "./template_gcc.html"
