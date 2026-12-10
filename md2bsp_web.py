@@ -658,6 +658,23 @@ def structure_bare_urls(text):
 
     return "\n".join(fixed_lines)               # glue the lines back into a file
 
+# --- TYPED BULLETS: PEOPLE (AND WORD) TYPE A BULLET CHARACTER AND CALL IT A LIST ---------------------------------------
+# --- a line that starts with one of these (then a space or tab) becomes a real "- " bullet, so the chunker sees a list ---
+# --- "+ " counts too: it's legal markdown, but the box sorter only knew "- " and "* " ---
+# --- leading spaces are dropped on purpose: nested bullets get flattened to one level, same as everywhere else ---
+
+TYPED_BULLETS = "+\u2022\u25e6\u25cb\u25cf\u25aa\u25ab\u25a0\u25a1\u2023\u2043\u2219\u00b7\uf0b7\uf0a7\uf076"
+
+def fix_typed_bullets(text):
+
+    fixed_lines = []
+    for line in text.splitlines():
+        stripped = line.lstrip()
+        if len(stripped) > 1 and stripped[0] in TYPED_BULLETS and stripped[1] in " \t":
+            line = "- " + stripped[2:].lstrip()
+        fixed_lines.append(line)
+    return "\n".join(fixed_lines)
+    
 # --- SPLITTING THE MARKDOWN INTO CHUNKS ------------------------------------------------------------------------------
 # --- A "chunk" is one top-level block as the markdown parser sees it: a heading, a paragraph, a whole list, a code fence ---
 # --- the parser knows where each block really starts and ends, so a heading with text right under it, or a paragraph ---
@@ -1774,6 +1791,7 @@ def make_lone_video_box(text):
 def text_to_boxes(markdown_text):
 
     markdown_text = clean_text(markdown_text)           # remove any wonky characters
+    markdown_text = fix_typed_bullets(markdown_text)    # typed bullets (+, •, ○...) become real markdown bullets
     markdown_text = structure_bare_urls(markdown_text)  # make sure bare URLs are properly formatted
     chunks = split_into_chunks(markdown_text)           # split markdown into chunks of text
 
