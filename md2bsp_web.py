@@ -367,6 +367,7 @@ class PasteReader(HTMLParser):
 
     # --- turn the pile of runs into a block, and decide what kind of block it is ---
     def flush(self):
+        raw = "".join(run[0] for run in self.runs)       # the words before render_runs squashes the spaces
         text = render_runs(self.runs, plain=bool(self.heading))
         self.runs = []
         if text == "":
@@ -374,9 +375,11 @@ class PasteReader(HTMLParser):
         if self.heading:
             self.add_heading(self.heading, text)
         elif self.li_depth:
-            self.add_item(text, bool(self.list_stack) and self.list_stack[0] == "ol")
+            self.add_item(text, bool(self.list_stack) and self.list_stack[0] == "ol")        
         elif self.word_item:
             self.add_item(text, self.word_item["ordered"], self.word_item["id"])
+        elif re.match(r"\s*o(\t|[ ]{2,})\S", raw):        # a typed o with Word's wide gap is a bullet; the paste cleanup squashes that gap, so check the raw words
+            self.add_item(re.sub(r"^(\*{0,2})o(\*{0,2})\s+", "", text.strip(), count=1), False, "typed-o")
         else:
             self.add_para(text)
 
