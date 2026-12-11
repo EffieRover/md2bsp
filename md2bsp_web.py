@@ -705,7 +705,11 @@ def structure_bare_urls(text):
 
     text = re.sub(r"\[\s*\d+\s*\]\((https?://[^)\s]*)\)",       # a link whose text is only a number, like [1](url)
     lambda m: f"[{domain_label(m.group(1))}]({m.group(1)})", text)   # gets the site-name placeholder, same as a bare url
-    
+
+    text = re.sub(r"\[([^\]]*)\]\((https?://[^)\s]*)\)",           # a link whose visible text is just its own web address (Word and web pages make these when you type or paste an address)
+    lambda m: f"[{link_text_for(m.group(2))}]({m.group(2)})" if plain_link_text(m.group(1)) in ("", plain_link_text(m.group(2)), domain_label(m.group(2))) else m.group(0), text)
+                                                # gets the same guess as a bare url; a link with real words in it is left alone
+
     for line in text.splitlines():              # for each line in the file
         words = line.split(" ")                 # chop the line into words
 
