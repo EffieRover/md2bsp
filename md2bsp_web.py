@@ -144,9 +144,14 @@ VAGUE_LINK_PHRASES = {
 }
 
 SITE_NAMES = {
+    "2012books.lardbucket.org": "2012 Books Project",
     "docs.google.com": "Google Docs",
     "genesee.edu": "GCC",
+    "libretexts.org": "Libre Texts",
     "lumenlearning.com": "Lumen Learning",
+    "oercommons.org": "OER Commons",
+    "oer.galileo.usg.edu": "Affordable Learning Georgia",
+    "openstax.org": "Open Stax",
     "open.umn.edu": "University of Minnesota Open Textbooks",
     "suny.edu": "SUNY",
 }
@@ -1837,6 +1842,28 @@ def find_issues(boxes):
     issues.sort(key=lambda pair: pair[0])           # sort() keeps ties in the order we added them
     return [sentence for number, sentence in issues]
 
+# --- SUGGESTIONS: NOT PROBLEMS, JUST THINGS WORTH A GLANCE; THEY NEVER APPEAR IN NEEDED REPAIRS ---
+# --- same shape as find_issues: a list of plain sentences, each starting with the box number ---
+# --- right now there's one kind: link text the tool guessed from a web address (a link whose text is exactly what guess_link_text would make) ---
+# --- nothing is remembered; change the link text and the suggestion goes away on its own ---
+
+def find_suggestions(boxes):
+
+    suggestions = []
+    for number, box in enumerate(boxes, start=1):
+        if box["kind"] == "paragraph":
+            texts = [box["text"]]
+        elif box["kind"] == "list":
+            texts = box["items"]
+        else:
+            continue                                # headings and videos don't get link guesses
+
+        for text in texts:
+            for link_text, url in find_links(text):
+                if link_text == guess_link_text(url):
+                    suggestions.append(f"Box {number}: the link text \"{link_text}\" was guessed from the web address; check that it says where the link goes")
+    return suggestions
+    
 # --- A PARAGRAPH THAT IS NOTHING BUT ONE VIDEO LINK STARTS OUT AS A VIDEO BOX ---
 # --- if the link already has real words ([Intro to Excel](https://youtu.be/...)), those words become the starting title ---
 
