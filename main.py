@@ -13,18 +13,20 @@ from md2bsp_web import (
     box_to_editor_text,
     box_to_html,
     box_type_name,
+    can_merge_with_next,
     change_box_type,
-    html_has_structure,
-    html_to_markdown,
-    text_to_boxes,
-    edit_box_text,
-    set_box_callout,
     dressing_choices,
+    edit_box_text,
     find_issues,
     find_suggestions,
-    mark_content_after_title,
-    type_choices,
     get_video_fields,
+    html_has_structure,
+    html_to_markdown,
+    mark_content_after_title,
+    merge_with_next,
+    set_box_callout,
+    text_to_boxes,
+    type_choices,
     set_box_video,
     find_video,
     video_title_lookup_url,
@@ -272,6 +274,16 @@ def make_box_frame(number, box):
     delete_button.setAttribute("aria-label", f"Delete box {number}")
     delete_button.innerHTML = '<span class="fas fa-fw fa-trash-alt" aria-hidden="true"></span>'
     delete_button.title = "Delete"
+
+    merge_button = document.createElement("button")   # glues this box to the one below it, each keeping its own line (poems); hidden unless the box below is a paragraph too
+    merge_button.type = "button"
+    merge_button.id = f"merge-{number}"
+    merge_button.className = "secondary edit-toggle merge-box"   # edit-toggle is only here to borrow the pencil button's look; box_clicked checks merge-box first
+    merge_button.setAttribute("data-box", str(number))
+    merge_button.setAttribute("aria-label", f"Merge box {number} with box {number + 1}")
+    merge_button.innerHTML = '<span class="fas fa-fw fa-angle-double-down" aria-hidden="true"></span>'
+    merge_button.title = "Merge with the next box"
+    merge_button.hidden = not can_merge_with_next(state["boxes"], number - 1)
     
     editor = document.createElement("textarea") # hidden until Edit is clicked; holds the box's raw words
     editor.id = f"editor-{number}"
@@ -294,6 +306,7 @@ def make_box_frame(number, box):
     toolbar.appendChild(picker)
     toolbar.appendChild(callout_picker)
     toolbar.appendChild(edit_button)
+    toolbar.appendChild(merge_button)
     toolbar.appendChild(delete_button)
     frame.appendChild(toolbar)
     frame.appendChild(preview)
@@ -342,6 +355,7 @@ def render_issues(boxes):
             item.appendChild(label)
             item.appendChild(document.createTextNode(" " + rest))    # a text node, so pasted urls stay plain text
         issue_list.appendChild(item)
+    update_merge_buttons(boxes)                 # merge buttons: a box can only merge when the box below it is a paragraph
     render_suggestions(boxes)                   # the suggestions list refreshes whenever Needed Repairs does
     return len(issues)
 
@@ -590,10 +604,31 @@ def undo_delete():
     document.getElementById("result").innerText = f"Box {number} is back. Things to fix: {problems}."
     document.getElementById(f"edit-{number}").focus()
 
+# --- SHOW EACH BOX'S MERGE BUTTON ONLY WHEN THE BOX BELOW IT CAN JOIN IT (BOTH PARAGRAPHS, SAME DRESSING) ---
+def update_merge_buttons(boxes):
+    for number in range(1, len(boxes) + 1):
+        button = document.getElementById(f"merge-{number}")
+        if button is not None:                  # the first chunking comes through here before any boxes are drawn
+            button.hidden = not can_merge_with_next(boxes, number - 1)
+
+# --- MERGE BOX N WITH THE BOX BELOW IT: ONE BOX, EACH OLD BOX KEEPING ITS OWN LINE ---
+def merge_box(number):
+    finish_all_editing()                                     # save anybody's half-finished typing before the boxes get redrawn
+    index = number - 1
+    if not can_merge_with_next(state["boxes"], index):
+        document.getElementById("result").innerText = f"Box {number} can't merge with the box below it."
+        return
+    state["boxes"][index:index + 2] = [merge_with_next(state["boxes"][index], state["boxes"][index + 1])]
+    state["deleted"] = None                                  # the boxes just shifted, so an old Undo delete would land in the wrong place
+    render_boxes()
+    problems = render_issues(state["boxes"])
+    document.getElementById("result").innerText = f"Boxes {number} and {number + 1} merged into box {number}, each on its own line. Things to fix: {problems}."
+    document.getElementById(f"edit-{number}").focus()        # keep the keyboard where it was
+
 @when("click", "#boxes")
 def box_clicked(event):
     button = event.target
-    keepers = ("edit-toggle", "delete-box", "undo-delete")  # the buttons whose clicks we care about
+    keepers = ("edit-toggle", "merge-box", "delete-box", "undo-delete")
     if not any(button.classList.contains(name) for name in keepers):    # the click may have landed on the icon inside the button
         button = button.parentElement                        # so step up one level: an icon's parent is its button
         if not any(button.classList.contains(name) for name in keepers):   # still not one of our buttons; not our click
@@ -602,7 +637,9 @@ def box_clicked(event):
         undo_delete()
         return
     number = int(button.getAttribute("data-box"))
-    if button.classList.contains("delete-box"):              # checked before edit-toggle, because the delete button borrows that class for its look
+    if button.classList.contains("merge-box"):               # also checked before edit-toggle: the merge button borrows that class for its look too
+        merge_box(number)
+    elif button.classList.contains("delete-box"):            # checked before edit-toggle, because the delete button borrows that class for its look
         delete_box(number)
     elif document.getElementById(f"editor-{number}").hidden:
         start_editing(number)
