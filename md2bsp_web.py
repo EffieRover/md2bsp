@@ -919,6 +919,8 @@ def box_to_plain_html(box):
                                         # and return something like <ul><li>first</li><li>second</li></ul>
 
     if kind == "paragraph":
+        if box.get("line_breaks"):      # a merged box keeps every line on its own line, like a poem
+            return "<p>" + "<br>\n".join(format_inline(line) for line in box["text"].split("\n")) + "</p>"
         return f'<p>{format_inline(box["text"])}</p>'
 
     if kind == "video":
@@ -1216,8 +1218,13 @@ def strip_emphasis(text):
 def change_box_type(box, type_name):
     lines = get_box_lines(box)
     one_piece = " ".join(line.strip() for line in lines)
+
     if type_name == "paragraph":
-        new_box = make_paragraph(one_piece)
+        if box.get("line_breaks"):                           # a merged box keeps each line on its own line
+            new_box = make_paragraph("\n".join(line.strip() for line in lines))
+        else:
+            new_box = make_paragraph(one_piece)
+    
     elif type_name == "ul" or type_name == "ol":
         new_box = {"kind": "list", "ordered": type_name == "ol", "items": lines}
     elif type_name == "video":
@@ -1234,8 +1241,12 @@ def change_box_type(box, type_name):
     new_box["lines"] = lines
     if box.get("dressing"):                  # a dressing piece stays a dressing piece when the box changes type
         new_box["dressing"] = box["dressing"]
+
     if box.get("video"):                     # a video box keeps its title, length and language when the type changes
         new_box["video"] = box["video"]
+    if box.get("line_breaks"):               # a merged box remembers it wants line breaks, even while it's briefly a list or heading
+        new_box["line_breaks"] = True
+        
     return keep_valid_dressing(new_box)
 
 # --- WHICH TYPES CAN THIS BOX BE? EVERYTHING, EXCEPT "VIDEO" WHEN THERE'S NO VIDEO ADDRESS IN ITS WORDS ---
@@ -1276,6 +1287,29 @@ def keep_valid_dressing(box):
     if box.get("dressing", "") not in valid_names:
         return set_box_callout(box, "")
     return box
+
+# --- MERGING TWO PARAGRAPH BOXES INTO ONE, EACH KEEPING ITS OWN LINE (POEMS, ADDRESSES, ANYTHING WHERE THE LINE BREAKS MATTER) ---
+# --- only a paragraph followed by a paragraph, and only if they wear the same dressing (or none); the first box's dressing wins ---
+# --- the merged box is marked "line_breaks", and box_to_plain_html writes a <br> between its lines ---
+
+def can_merge_with_next(boxes, index):
+
+    if index < 0 or index + 1 >= len(boxes):
+        return False
+    box = boxes[index]
+    next_box = boxes[index + 1]
+    return (box["kind"] == "paragraph" and next_box["kind"] == "paragraph"
+            and box.get("dressing", "") == next_box.get("dressing", ""))
+
+def merge_with_next(box, next_box):
+
+    lines = [line.strip() for line in get_box_lines(box) + get_box_lines(next_box) if line.strip() != ""]
+    merged = make_paragraph("\n".join(lines))
+    merged["lines"] = lines
+    merged["line_breaks"] = True
+    if box.get("dressing"):
+        merged["dressing"] = box["dressing"]
+    return merged
 
 # --- ACCORDIONS: A STRETCH OF CONSECUTIVE ACCORDION-MARKED BOXES BECOMES ONE ACCORDION ---
 # --- a title opens a panel; the content boxes after it fill the panel; a stretch that doesn't follow that pattern stays plain ---
@@ -1716,6 +1750,8 @@ def edit_box_text(box, new_text):
     old_pieces = {"lines": lines, "dressing": box.get("dressing", "")}
     if box.get("video"):
         old_pieces["video"] = box["video"]                  # editing the words must not lose the video details
+    if box.get("line_breaks"):
+        old_pieces["line_breaks"] = True                    # ...or the line breaks of a merged box
     return change_box_type(old_pieces, type_name)
 
 # --- FIND EVERY [TEXT](URL) IN A PIECE OF TEXT: RETURN A LIST OF (TEXT, URL) PAIRS ----------------------------------
