@@ -13,24 +13,24 @@ from md2bsp_web import (
     box_to_editor_text,
     box_to_html,
     box_type_name,
+    calculate_video_minutes,
     can_merge_with_next,
     change_box_type,
     dressing_choices,
     edit_box_text,
     find_issues,
     find_suggestions,
+    find_video,
     get_video_fields,
     html_has_structure,
     html_to_markdown,
     mark_content_after_title,
     merge_with_next,
     set_box_callout,
+    set_box_video,
     text_to_boxes,
     type_choices,
-    set_box_video,
-    find_video,
     video_title_lookup_url,
-    calculate_video_minutes,
     make_preview_html,
     make_finished_page,
     make_file_name,
@@ -428,6 +428,8 @@ async def fetch_video_title(number):
         document.getElementById("result").innerText = f"Box {number}: couldn't get the title from the video site. Please type it in."
         return
     try:
+        if number > len(state["boxes"]):                     # that box number is gone (deleted or merged while we waited); nothing to fill in
+            return
         box = state["boxes"][number - 1]                     # the box may have changed while we waited; look again
         if find_video(box["text"]) != info:                  # a different video is in this box now; this title isn't for it
             return
