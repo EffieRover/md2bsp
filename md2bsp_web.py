@@ -1789,11 +1789,12 @@ def make_lone_video_box(text):
 # --- PHASE ONE AS ONE CALL: RAW MARKDOWN IN, LIST OF BOXES OUT -------------------------------------------------------
 # --- cleans the text, fixes bare urls, splits it into chunks, and puts each chunk in a labeled box ---
 # --- main logic and the web page both call this, so the sorting rules live in exactly one place ---
+# --- note that fix typed bullets has to be done first as weird characters with lots of space = bullets ---
 
 def text_to_boxes(markdown_text):
 
-    markdown_text = clean_text(markdown_text)           # remove any wonky characters
     markdown_text = fix_typed_bullets(markdown_text)    # typed bullets (+, •, ○...) become real markdown bullets
+    markdown_text = clean_text(markdown_text)           # remove any wonky characters
     markdown_text = structure_bare_urls(markdown_text)  # make sure bare URLs are properly formatted
     chunks = split_into_chunks(markdown_text)           # split markdown into chunks of text
 
