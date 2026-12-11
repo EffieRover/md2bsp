@@ -670,8 +670,10 @@ def fix_typed_bullets(text):
     fixed_lines = []
     for line in text.splitlines():
         stripped = line.lstrip()
-        if len(stripped) > 1 and stripped[0] in TYPED_BULLETS and stripped[1] in " \t":
+        if len(stripped) > 1 and stripped[0] in TYPED_BULLETS and stripped[1] in " \t\u00a0":
             line = "- " + stripped[2:].lstrip()
+        elif re.match(r"o(\t|[ \u00a0]{2,})\S", stripped):     # a plain o is a bullet only with Word's wide gap after it; "o " alone is just a word
+            line = "- " + stripped[1:].lstrip()
         fixed_lines.append(line)
     return "\n".join(fixed_lines)
     
