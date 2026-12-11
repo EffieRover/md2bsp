@@ -10,17 +10,18 @@ from md2bsp_web import (
     BANNER_CHOICES,
     DEFAULT_BANNER_FILE,
     banner_preview_url,
-    text_to_boxes,
-    html_to_markdown,
-    html_has_structure,
+    box_to_editor_text,
     box_to_html,
     box_type_name,
     change_box_type,
-    box_to_editor_text,
+    html_has_structure,
+    html_to_markdown,
+    text_to_boxes,
     edit_box_text,
     set_box_callout,
     dressing_choices,
     find_issues,
+    find_suggestions,
     mark_content_after_title,
     type_choices,
     get_video_fields,
@@ -106,6 +107,30 @@ def make_banner_picker():
 
 make_banner_picker()
 
+# --- THE SUGGESTIONS LIST: LIKE NEEDED REPAIRS, BUT THESE AREN'T PROBLEMS, JUST THINGS WORTH A GLANCE ---
+# --- built here the same way as the banner picker; it borrows the look of the Needed Repairs section and sits right under it ---
+def make_suggestions_area():
+    issues = document.getElementById("issues")
+    issue_list = document.getElementById("issues-list")
+    area = document.createElement("div")
+    area.id = "suggestions"
+    area.className = issues.className
+    area.hidden = True                          # each screen decides whether to show it
+    heading_model = issues.firstElementChild    # the "Needed repairs" heading; we copy its tag and class
+    heading = document.createElement(heading_model.tagName)
+    heading.className = heading_model.className
+    heading.id = "suggestions-heading"
+    heading.innerText = "Suggestions"
+    suggestion_list = document.createElement(issue_list.tagName)    # same kind of list as the repairs list
+    suggestion_list.id = "suggestions-list"
+    suggestion_list.className = issue_list.className
+    suggestion_list.setAttribute("aria-labelledby", "suggestions-heading")
+    area.appendChild(heading)
+    area.appendChild(suggestion_list)
+    issues.after(area)                          # right under Needed Repairs
+
+make_suggestions_area()
+
 # --- THE THREE SCREENS: WHAT EACH ONE SHOWS, WHICH STEP LIGHTS UP, WHERE FOCUS GOES, AND WHAT THE BACK BUTTON SAYS ---
 # --- every piece of the page that comes and goes is listed once in ALL_PARTS; a screen only lists what it shows ---
 
@@ -113,7 +138,7 @@ ALL_PARTS = ["paste-screen", "boxes", "page-preview", "page-details",
              "go-button", "clear-button", "finish-button", "preview-button",
              "download-button", "back-button",
              "help-paste", "help-organize", "help-finish", "help-preview",
-             "issues", "banner-area"]
+             "issues", "banner-area", "suggestions"]
 
 STEP_IDS = ["step-paste", "step-organize", "step-finish", "step-preview"]
 
@@ -123,7 +148,7 @@ SCREENS = {
         "step": "step-paste", "focus": "markdown-input", "back": "",
     },
     "organize": {
-        "show": ["boxes", "finish-button", "back-button", "help-organize", "issues"],
+        "show": ["boxes", "finish-button", "back-button", "help-organize", "issues", "suggestions"],
         "step": "step-organize", "focus": "boxes", "back": "Back to 1: Paste",
     },
     "finish": {
@@ -131,7 +156,7 @@ SCREENS = {
         "step": "step-finish", "focus": "page-details", "back": "Back to 2: Organize",
     },
     "preview": {
-        "show": ["banner-area", "page-preview", "download-button", "back-button", "help-preview", "issues"],
+        "show": ["banner-area", "page-preview", "download-button", "back-button", "help-preview", "issues", "suggestions"],
         "step": "step-preview", "focus": "page-preview", "back": "Back to 3: Finishing Touches",
     },
 }
@@ -276,7 +301,28 @@ def make_box_frame(number, box):
     frame.appendChild(hint)
     frame.appendChild(editor)
     return frame
-
+    
+# --- FILL THE SUGGESTIONS LIST: ONE LINE PER SUGGESTION, BOX NUMBER IN BOLD, SAME AS NEEDED REPAIRS ---
+def render_suggestions(boxes):
+    suggestions = find_suggestions(boxes)
+    suggestion_list = document.getElementById("suggestions-list")
+    suggestion_list.innerHTML = ""              # empty out the old list first
+    if not suggestions:
+        item = document.createElement("li")
+        item.innerText = "No suggestions right now."
+        suggestion_list.appendChild(item)
+    for sentence in suggestions:
+        item = document.createElement("li")
+        box_label, colon, rest = sentence.partition(": ")
+        if colon == "":
+            item.innerText = sentence
+        else:
+            label = document.createElement("strong")
+            label.innerText = box_label + ":"
+            item.appendChild(label)
+            item.appendChild(document.createTextNode(" " + rest))
+        suggestion_list.appendChild(item)
+        
 def render_issues(boxes):
     issues = find_issues(boxes)
     issue_list = document.getElementById("issues-list")
@@ -296,6 +342,7 @@ def render_issues(boxes):
             item.appendChild(label)
             item.appendChild(document.createTextNode(" " + rest))    # a text node, so pasted urls stay plain text
         issue_list.appendChild(item)
+    render_suggestions(boxes)                   # the suggestions list refreshes whenever Needed Repairs does
     return len(issues)
 
 # --- PASTE HOOK: IF THE CLIPBOARD CARRIES REAL FORMATTING, CONVERT IT TO MARKDOWN AS IT LANDS ---
