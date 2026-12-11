@@ -1796,9 +1796,14 @@ def find_issues(boxes):
 
         for text in texts:
             for link_text, url in find_links(text):
-                if link_text_is_weak(link_text, url):
-                    issues.append((number, f"Box {number}: link is missing descriptive text (WCAG 2.4.9, OSCQR 37)"))
 
+                if link_text_is_weak(link_text, url):
+                    shown_text = link_text.strip() or "no text"
+                    shown_url = url.replace("https://", "").replace("http://", "").rstrip("/")     # no scheme or trailing slash: shorter, and still tells links apart
+                    if len(shown_url) > 70:
+                        shown_url = shown_url[:67] + "..."
+                    issues.append((number, f"Box {number}: the link \"{shown_text}\" to {shown_url} is missing descriptive text (WCAG 2.4.9, OSCQR 37)"))
+                
     for start, end in find_accordion_runs(boxes):   # accordions: every title needs content, every content needs a title
         for index in range(start, end):
             number = index + 1
