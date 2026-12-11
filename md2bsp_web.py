@@ -143,6 +143,17 @@ VAGUE_LINK_PHRASES = {
     "this page", "this website", "this site", "website", "web site", "url", "continue", "go",
 }
 
+SITE_NAMES = {
+    "docs.google.com": "Google Docs",
+    "genesee.edu": "GCC",
+    "lumenlearning.com": "Lumen Learning",
+    "open.umn.edu": "University of Minnesota Open Textbooks",
+    "suny.edu": "SUNY",
+}
+
+SMALL_WORDS = {"a", "an", "and", "as", "at", "but", "by", "for", "in", "of", "on", "or", "the", "to"}   # stay lowercase in a title, unless first
+
+
 # --- READING THE INPUT FILE ------------------------------------------------------------------------------------------
 # --- Read a text file, file_name, and return everything in it as one piece of text ---
 # --- with open ... opens the file and closes it when we're done; utf-8 tells py how to read special characters ---
@@ -630,6 +641,56 @@ def link_text_is_weak(text, url):
         return True
     return plain in ("", "missing text", domain_label(url), plain_link_text(url))
 
+# --- GUESSING LINK TEXT FROM A WEB ADDRESS -----------------------------------------------------------------------------
+# --- a bare address has no words of its own, and typing descriptive text for every one is a pain ---
+# --- so we guess: the last readable part of the address (the slug) in Title Case, with the site's name in front if we know it ---
+# --- courses.lumenlearning.com/.../symbolism-assignment/ becomes "Lumen Symbolism Assignment" ---
+# --- no readable slug (a number, a random code, one lonely word)? no guess, and the plain site name stays ---
+# --- SITE_NAMES: the end of the web address on the left, the name we put in front on the right; add a line for any site you like ---
+
+def title_case(words):
+
+    cased = []
+    for position, word in enumerate(words):
+        if position > 0 and word.lower() in SMALL_WORDS:
+            cased.append(word.lower())
+        else:
+            cased.append(word.capitalize())
+    return cased
+
+def guess_link_text(url):
+
+    parts = urlparse(url)
+    host = (parts.hostname or "").lower()
+    if host.startswith("www."):
+        host = host[4:]
+
+    slug_words = None
+    for segment in reversed([piece for piece in parts.path.split("/") if piece]):     # walk the address from the end, looking for real words
+        segment = re.sub(r"\.(html?|php|aspx?)$", "", segment, flags=re.IGNORECASE)    # index.html is not a title
+        words = [word for word in re.split(r"[-_]+", segment) if word]
+        if len(words) >= 2 and all(word.isalpha() for word in words):    # two or more plain words, no numbers or codes
+            slug_words = words
+            break
+    if slug_words is None:
+        return None
+
+    site_name = ""
+    for ending, name in SITE_NAMES.items():
+        if host == ending or host.endswith("." + ending):
+            site_name = name
+    pieces = ([site_name] if site_name else []) + title_case(slug_words)
+    return " ".join(pieces)
+
+# --- THE TEXT A BARE ADDRESS GETS: OUR GUESS IF WE HAVE ONE, OTHERWISE THE SITE NAME ---
+
+def link_text_for(url):
+
+    guess = guess_link_text(url)
+    if guess:
+        return guess
+    return domain_label(url)
+    
 # --- TURN BARE URLS INTO PROPER MARKDOWN LINKS -----------------------------------------------------------------------
 # --- finds web addresses sitting loose in the text and wraps them as [site name](url) so every link looks the same ---
 # --- the site name is a placeholder: a human has to replace it with real words, and find_issues nags until they do ---
@@ -655,7 +716,7 @@ def structure_bare_urls(text):
                     trailing = word[-1] + trailing # if the next character after the url is punctuation, save it in trailing
                     word = word[:-1]            # and peel that punctuation off the original url
 
-                words[i] = f"[{domain_label(word)}]({word})" + trailing   # wrap the bare url, then put the punctuation back on the end
+                words[i] = f"[{link_text_for(word)}]({word})" + trailing   # wrap the bare url, then put the punctuation back on the end
                 
         fixed_lines.append(" ".join(words))     # glue the words back into a line
 
