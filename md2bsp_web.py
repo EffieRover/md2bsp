@@ -1344,10 +1344,6 @@ def change_box_type(box, type_name):
 
 def type_choices(box):
 
-    one_piece = " ".join(line.strip() for line in get_box_lines(box))
-    has_video = find_video(one_piece) is not None
-    return [(name, label) for name, label in BOX_TYPE_CHOICES if name != "video" or has_video]
-
     lines = get_box_lines(box)
     one_piece = " ".join(line.strip() for line in lines)
     has_video = find_video(one_piece) is not None            # Video only shows up for video links
