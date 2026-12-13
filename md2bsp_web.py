@@ -820,6 +820,34 @@ def chunk_to_list(chunk):
 
     return {"kind": "list", "ordered": ordered, "items": items}
 
+# --- IS IT A TABLE? A header row, a divider row of dashes, then the data rows ---
+# --- a box holds the table as that same text; cells are read out of it whenever we need them ---
+# --- the divider row must have pipes, so a heading underline (Title over -----) is never mistaken for a table ---
+# --- a pipe inside a cell is typed \| ---
+
+TABLE_DIVIDER = re.compile(r"^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$")
+
+def split_table_row(line):
+
+    line = line.strip()
+    if line.startswith("|"):
+        line = line[1:]
+    if line.endswith("|") and not line.endswith("\\|"):
+        line = line[:-1]
+    cells = re.split(r"(?<!\\)\|", line)         # cut at every pipe that has no backslash in front of it
+    return [cell.replace("\\|", "|").strip() for cell in cells]
+
+def parse_pipe_table(lines):
+
+    lines = [line for line in lines if line.strip() != ""]
+    if len(lines) < 2 or "|" not in lines[0] or "|" not in lines[1] or not TABLE_DIVIDER.match(lines[1]):
+        return None                             # not a table
+    header = split_table_row(lines[0])
+    if len(split_table_row(lines[1])) != len(header):
+        return None                             # the divider row needs as many columns as the header
+    rows = [split_table_row(line) for line in lines[2:]]
+    return header, rows                         # the header cells, and a list of data rows
+    
 # --- WRAP TEXT BETWEEN PAIRS OF MARKERS ------------------------------------------------------------------------------
 # --- finds text sitting between two markers (like ** or *) and wraps it in an HTML tag; used for bold and italic ---
 
@@ -886,6 +914,47 @@ def format_inline(text):
         rest = rest[close_paren_position + 1:]
 
     return finished_text + rest
+
+# --- A TABLE BOX AS HTML: A SCROLL WRAPPER, THE CAPTION, A HEADER ROW OF <th scope="col">, THEN THE DATA ROWS ---
+# --- structure and spacing are inline styles so they travel with the table; COLORS ARE NOT HERE, the template owns them (class bespoke-table) ---
+# --- the caption id is a placeholder (table-#-caption); number_table_ids numbers them in page order, like the video links ---
+
+def table_to_html(box):
+
+    parsed = parse_pipe_table(box["text"].splitlines())
+    if parsed is None:
+        return f'<p>{format_inline(box["text"])}</p>'     # can't read it as a table; show the words
+    header, rows = parsed
+    columns = max([len(header)] + [len(row) for row in rows])
+    header = header + [""] * (columns - len(header))      # a short row gets empty cells; Needed Repairs will say so
+    rows = [row + [""] * (columns - len(row)) for row in rows]
+
+    cell_style = "padding: .6rem .75rem; text-align: left; vertical-align: top;"
+    head_cells = "\n".join(
+        f'<th scope="col" style="{cell_style} border-bottom-width: 1px; border-bottom-style: solid;">{format_inline(cell)}</th>'
+        for cell in header)
+    body_rows = []
+    for row in rows:
+        cells = "".join(f'<td style="{cell_style}">{format_inline(cell)}</td>' for cell in row)
+        body_rows.append(f"<tr>{cells}</tr>")
+
+    caption = box.get("caption", "").strip()
+    if caption:
+        region_name = 'aria-labelledby="table-#-caption"'
+        caption_html = (f'<caption id="table-#-caption" style="caption-side: top; padding: .5rem 0; font-weight: bold; '
+                        f'text-align: left; color: inherit;">{escape(caption, quote=False)}</caption>\n')
+    else:
+        region_name = 'aria-label="Table"'                # no caption yet; the region still needs a name
+        caption_html = ""
+    return (
+        f'<div role="region" {region_name} tabindex="0" style="overflow-x: auto; margin: 1rem 0;">\n'
+        '<table class="bespoke-table" style="width: 100%; border-collapse: collapse; border-width: 1px; border-style: solid;">\n'
+        f'{caption_html}'
+        f'<thead><tr>\n{head_cells}\n</tr></thead>\n'
+        '<tbody>\n' + "\n".join(body_rows) + '\n</tbody>\n'
+        '</table>\n'
+        '</div>'
+    )
 
 # --- OKAY, WE PARSED IT INTO BOXES; PHASE 2, NOW TURN THE BOXES INTO HTML --------------------------------------------
 # --- takes a box and returns a piece of matching HTML ---
@@ -1617,6 +1686,17 @@ def number_video_links(html):
     count = 0
     while 'id="new-window#"' in html:
         html = html.replace('id="new-window#"', f'id="new-window{count}"', 1)
+        count += 1
+    return html
+
+# --- EVERY TABLE CAPTION NEEDS ITS OWN ID: SWAP THE "table-#-caption" PLACEHOLDERS FOR table-1-caption, table-2-caption... IN PAGE ORDER ---
+# --- a captioned table uses the placeholder twice (the scroll wrapper points at the caption), so both get the same number ---
+
+def number_table_ids(html):
+
+    count = 1
+    while "table-#-caption" in html:
+        html = html.replace("table-#-caption", f"table-{count}-caption", 2)
         count += 1
     return html
 
