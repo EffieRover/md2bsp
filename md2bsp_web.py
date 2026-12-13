@@ -116,6 +116,7 @@ BOX_TYPE_CHOICES = [
     ("h4", "Heading 4"),
     ("ul", "Bulleted list"),
     ("ol", "Numbered list"),
+    ("table", "Table"),
     ("video", "Video"),
 ]
 
@@ -992,6 +993,9 @@ def box_to_plain_html(box):
             return "<p>" + "<br>\n".join(format_inline(line) for line in box["text"].split("\n")) + "</p>"
         return f'<p>{format_inline(box["text"])}</p>'
 
+    if kind == "table":
+        return table_to_html(box)
+    
     if kind == "video":
         info = find_video(box["text"])
         if info is None:
@@ -1059,6 +1063,14 @@ def calculate_time_on_task(boxes):
 
         elif kind == "video":
             pass                         # a video isn't reading; its length gets counted separately
+
+
+        elif kind == "table":            # a table's words count, cell by cell; the divider row of dashes doesn't
+            parsed = parse_pipe_table(box["text"].splitlines())
+            if parsed is not None:
+                header, rows = parsed
+                for cell in header + [cell for row in rows for cell in row]:
+                    total_words += len(cell.split())
         
         else:
             sys.exit(f"What have we done? Can't calculate time on task for {kind}")
@@ -1261,6 +1273,9 @@ def box_type_name(box):
 
     if kind == "video":
         return "video"
+
+    if kind == "table":
+        return "table"
     
     return "paragraph"                      # everything else is a paragraph
 
@@ -1296,6 +1311,11 @@ def change_box_type(box, type_name):
     
     elif type_name == "ul" or type_name == "ol":
         new_box = {"kind": "list", "ordered": type_name == "ol", "items": lines}
+    elif type_name == "table":
+        if parse_pipe_table(lines) is None:
+            new_box = make_paragraph(one_piece)              # the words don't read as a table (no divider row of dashes), so all it can be is a paragraph
+        else:
+            new_box = {"kind": "table", "text": "\n".join(lines)}
     elif type_name == "video":
         if find_video(one_piece) is None:
             new_box = make_paragraph(one_piece)              # the video address is gone, so all it can be is a paragraph
@@ -1315,6 +1335,8 @@ def change_box_type(box, type_name):
         new_box["video"] = box["video"]
     if box.get("line_breaks"):               # a merged box remembers it wants line breaks, even while it's briefly a list or heading
         new_box["line_breaks"] = True
+    if box.get("caption"):                   # a table keeps its caption when the box is relabeled and back
+        new_box["caption"] = box["caption"]
         
     return keep_valid_dressing(new_box)
 
@@ -1325,6 +1347,13 @@ def type_choices(box):
     one_piece = " ".join(line.strip() for line in get_box_lines(box))
     has_video = find_video(one_piece) is not None
     return [(name, label) for name, label in BOX_TYPE_CHOICES if name != "video" or has_video]
+
+    lines = get_box_lines(box)
+    one_piece = " ".join(line.strip() for line in lines)
+    has_video = find_video(one_piece) is not None            # Video only shows up for video links
+    is_table = parse_pipe_table(lines) is not None           # Table only shows up when the words read as a table
+    return [(name, label) for name, label in BOX_TYPE_CHOICES
+            if (name != "video" or has_video) and (name != "table" or is_table)]
 
 # --- THE INSTRUCTOR PICKED A CALLOUT (OR "NO CALLOUT"): RETURN A COPY OF THE BOX WITH THAT CALLOUT ---
 # --- an empty name means no callout; the box's own words and type are untouched ---
@@ -1726,7 +1755,7 @@ def boxes_to_content(boxes):
         else:
             pieces.append(box_to_html(boxes[index]))
             index += 1
-    return number_video_links("\n".join(pieces))    # newlines cuz humans have to check it; then give each video link its own id
+    return number_table_ids(number_video_links("\n".join(pieces)))
     
 # --- THE PREVIEW: THE CONTENT WITH THE TIME CARD DROPPED IN RIGHT AFTER THE H1, SAME AS THE REAL PAGE ---
 # --- no template here; the template's styles only exist inside Brightspace, so this is a simulation ---
@@ -1824,7 +1853,7 @@ def edit_box_text(box, new_text):
     lines = [line.strip() for line in new_text.splitlines() if line.strip() != ""]
     type_name = box_type_name(box)
     if type_name == "ul" or type_name == "ol":
-        lines = lines_to_items(lines)       # markers only mean something inside a list
+        lines = lines_to_items(lines)                       # markers only mean something inside a list
     if not lines:
         return box
     old_pieces = {"lines": lines, "dressing": box.get("dressing", "")}
@@ -1832,6 +1861,8 @@ def edit_box_text(box, new_text):
         old_pieces["video"] = box["video"]                  # editing the words must not lose the video details
     if box.get("line_breaks"):
         old_pieces["line_breaks"] = True                    # ...or the line breaks of a merged box
+    if box.get("caption"):                                  # a table keeps its caption when the box is relabeled and back
+        new_box["caption"] = box["caption"]
     return change_box_type(old_pieces, type_name)
 
 # --- FIND EVERY [TEXT](URL) IN A PIECE OF TEXT: RETURN A LIST OF (TEXT, URL) PAIRS ----------------------------------
