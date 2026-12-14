@@ -762,7 +762,7 @@ def split_into_chunks(markdown_text):
     lines = markdown_text.splitlines()      # same line breaks we always used...
     tidy_text = "\n".join(lines)            # ...handed to the parser as plain \n, so its line numbers match ours
     chunks = []
-    for token in MarkdownIt("commonmark").parse(tidy_text):
+    for token in MarkdownIt("commonmark").enable("table").parse(tidy_text):
         if token.level == 0 and token.map:  # one token per top-level block (heading, paragraph, list...); .map is its line range
             chunks.append("\n".join(lines[token.map[0]:token.map[1]]).strip("\n"))
     return chunks
@@ -2051,6 +2051,8 @@ def text_to_boxes(markdown_text):
             box = chunk_to_list(chunk)
         elif chunk.startswith("1. "):                   # ooooh, a numbered list... we be callin the same function
             box = chunk_to_list(chunk)
+        elif parse_pipe_table(chunk.splitlines()) is not None:   # a header row, a divider row of dashes, and data rows: a table
+            box = {"kind": "table", "text": chunk}
         else:
             box = make_paragraph(chunk)                 # everything else is a damn paragraph
             if is_lone_video_link(chunk):               # unless it's nothing but a video link, which is almost certainly meant as a video
