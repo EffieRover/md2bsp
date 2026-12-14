@@ -351,6 +351,11 @@ class PasteReader(HTMLParser):
         self.table_depth = 0
         self.row = None
         self.images = 0
+        self.grid = []                          # the table being read: a list of rows, each a list of cell texts (empty cells included)
+        self.header_signal = False              # did Word/the web mark the first row as a header (thead, th, or all bold)?
+        self.first_row_cells = []               # (has words, all bold) for each cell in the first row
+        self.tables = 0                         # how many tables we turned into markdown tables
+        self.unmarked = []                      # first rows of tables that gave no sign they were headers
         self.table_rows = 0
         self.nested = False
         self.high_heading = False
@@ -382,6 +387,32 @@ class PasteReader(HTMLParser):
             self.blocks.append(self.group)
         self.group["items"].append(text)
 
+    # --- THE TABLE IS DONE: WRITE IT AS A MARKDOWN PIPE TABLE; THE FIRST ROW IS THE HEADER ---
+    def finish_table(self):
+        grid = self.grid
+        signal = self.header_signal
+        self.grid = []
+        self.header_signal = False
+        self.first_row_cells = []
+        if not grid:
+            return
+        width = max(len(row) for row in grid)
+        if len(grid) == 1 and width == 1:               # one cell is a layout box, not a table; keep it as a plain paragraph
+            if grid[0][0]:
+                self.add_para(grid[0][0])
+            return
+        lines = []
+        for number, row in enumerate(grid):
+            row = row + [""] * (width - len(row))       # short rows get empty cells on the right so every row is the same width
+            cells = [cell.replace("|", "\\|") for cell in row]
+            lines.append("| " + " | ".join(cells) + " |")
+            if number == 0:
+                lines.append("| " + " | ".join(["---"] * width) + " |")
+        self.add_para("\n".join(lines))
+        self.tables += 1
+        if not signal:
+            self.unmarked.append(" | ".join(cell for cell in grid[0] if cell))
+    
     # --- turn the pile of runs into a block, and decide what kind of block it is ---
     def flush(self):
         raw = "".join(run[0] for run in self.runs)       # the words before render_runs squashes the spaces
