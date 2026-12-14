@@ -931,14 +931,15 @@ def table_to_html(box):
     rows = [row + [""] * (columns - len(row)) for row in rows]
 
     cell_style = "padding: .6rem .75rem; text-align: left; vertical-align: top;"
+    divider = " border-left-width: 1px; border-left-style: solid;"     # a line between columns (every column but the first); its color comes from the template
     head_cells = "\n".join(
-        f'<th scope="col" style="{cell_style} border-bottom-width: 1px; border-bottom-style: solid;">{format_inline(cell)}</th>'
-        for cell in header)
+        f'<th scope="col" style="{cell_style}{divider if position else ""} border-bottom-width: 1px; border-bottom-style: solid;">{format_inline(cell)}</th>'
+        for position, cell in enumerate(header))
     body_rows = []
     for row in rows:
-        cells = "".join(f'<td style="{cell_style}">{format_inline(cell)}</td>' for cell in row)
+        cells = "".join(f'<td style="{cell_style}{divider if position else ""}">{format_inline(cell)}</td>' for position, cell in enumerate(row))
         body_rows.append(f"<tr>{cells}</tr>")
-
+        
     caption = box.get("caption", "").strip()
     if caption:
         region_name = 'aria-labelledby="table-#-caption"'
@@ -1368,7 +1369,7 @@ def dressing_choices(box):
     if box["kind"] == "heading":
         choices.append(("accordion-title", "Accordion Title"))
         choices.append(("tab-title", "Tab Title"))
-    else:
+    elif box["kind"] != "table":                  # a table can't be a callout; it can only be accordion or tab content
         for name, label, icon_class in CALLOUT_CHOICES:
             choices.append((name, label))
     choices.append(("accordion-content", "Accordion Content"))
