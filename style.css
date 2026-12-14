@@ -465,6 +465,20 @@ aside li { margin-bottom: 0.75em; } /* about half a line between each repair ite
   margin-bottom: 0;
 }
 
+/* tables in the preview: colors match the .bespoke-table rules in template_gcc.html; structure (padding, widths, scroll box) is inline in the table itself */
+.preview .bespoke-table,
+.preview .bespoke-table thead th {
+  border-color: #0D4471;
+}
+
+.preview .bespoke-table thead th {
+  background-color: #EDF8FE;
+}
+
+.preview .bespoke-table tbody tr:nth-child(even) {
+  background-color: #F0F0F0;
+}
+
 /* the right-hand card follows you down the page; if it's taller than the window, it scrolls inside itself */
 aside.card {
   position: sticky;
