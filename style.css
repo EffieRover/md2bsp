@@ -467,7 +467,8 @@ aside li { margin-bottom: 0.75em; } /* about half a line between each repair ite
 
 /* tables in the preview: colors match the .bespoke-table rules in template_gcc.html; structure (padding, widths, scroll box) is inline in the table itself */
 .preview .bespoke-table,
-.preview .bespoke-table thead th {
+.preview .bespoke-table thead th,
+.preview .bespoke-table td {
   border-color: #0D4471;
 }
 
