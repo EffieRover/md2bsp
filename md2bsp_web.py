@@ -496,6 +496,8 @@ class PasteReader(HTMLParser):
             self.table_depth += 1
             return
         if self.table_depth:
+            if self.table_depth == 1 and tag in ("thead", "th") and not self.grid:
+                self.header_signal = True       # a real header marker; Word writes thead around its header row
             if self.table_depth == 1 and tag == "tr":
                 self.row = []
             elif self.table_depth == 1 and tag in ("td", "th"):
@@ -553,18 +555,27 @@ class PasteReader(HTMLParser):
             if self.table_depth:
                 self.table_depth -= 1
             if self.table_depth == 0:
+                self.finish_table()
                 self.flush()
             return
+            
         if self.table_depth:
             if self.table_depth == 1 and tag in ("td", "th"):
-                cell = render_runs(self.runs)
+                words = [run for run in self.runs if run[0].strip() != ""]
+                if not self.grid:                       # first row: remember which cells have words, and whether those words are bold
+                    self.first_row_cells.append((bool(words), all(run[1] for run in words)))
+                cell = render_runs(self.runs, plain=not self.grid).strip()    # header cells lose bold; the header already says it
                 self.runs = []
-                if cell and self.row is not None:
-                    self.row.append(cell)
+                if self.row is not None:
+                    self.row.append(cell)               # empty cells stay; dropping them would slide the columns
             elif self.table_depth == 1 and tag == "tr":
                 if self.row:
-                    self.add_para(" | ".join(self.row))
-                    self.table_rows += 1
+                    if not self.grid:
+                        filled = [bold for has_words, bold in self.first_row_cells if has_words]
+                        if filled and all(filled):
+                            self.header_signal = True   # a first row that is bold all the way across reads as a header
+                    self.grid.append(self.row)
+                self.first_row_cells = []
                 self.row = None
             elif tag in SPACE_TAGS:
                 self.add_space()
@@ -1890,7 +1901,7 @@ def edit_box_text(box, new_text):
     if box.get("line_breaks"):
         old_pieces["line_breaks"] = True                    # ...or the line breaks of a merged box
     if box.get("caption"):                                  # a table keeps its caption when the box is relabeled and back
-        new_box["caption"] = box["caption"]
+        old_pieces["caption"] = box["caption"]
     return change_box_type(old_pieces, type_name)
 
 # --- FIND EVERY [TEXT](URL) IN A PIECE OF TEXT: RETURN A LIST OF (TEXT, URL) PAIRS ----------------------------------
