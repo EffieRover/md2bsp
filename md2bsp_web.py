@@ -640,8 +640,10 @@ def html_to_markdown(html):
     notes = []
     if reader.images:
         notes.append(f"{reader.images} image(s) left out. Images aren't supported yet, so add them back in Brightspace.")
-    if reader.table_rows:
-        notes.append(f"A table was flattened into {reader.table_rows} paragraph(s), one per row, with cells separated by |. Check that it still reads right.")
+    if reader.tables:
+        notes.append(f"{reader.tables} table(s) kept as tables.")
+    for first_row in reader.unmarked:
+        notes.append(f"A table had no marked header row, so its first row ({first_row}) was used as the header. Check that it's right.")
     if reader.nested:
         notes.append("Nested list items were moved up to one level.")
     if reader.high_heading:
