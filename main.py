@@ -21,20 +21,22 @@ from md2bsp_web import (
     find_issues,
     find_suggestions,
     find_video,
+    get_table_caption,
     get_video_fields,
     html_has_structure,
     html_to_markdown,
+    make_file_name,
+    make_finished_page,
+    make_preview_html,
     mark_content_after_title,
     merge_with_next,
+    read_file,
     set_box_callout,
+    set_box_caption,
     set_box_video,
     text_to_boxes,
     type_choices,
     video_title_lookup_url,
-    make_preview_html,
-    make_finished_page,
-    make_file_name,
-    read_file,
 )
 
 document.getElementById("status").innerText = "Python is ready."
@@ -210,6 +212,30 @@ def fill_video_fields(number, box):
     for name in ("title", "length", "language"):
         document.getElementById(f"video-{name}-{number}").value = fields[name]
 
+# --- THE CAPTION FIELD UNDER A TABLE BOX: ONE TEXT BOX, HIDDEN UNLESS THE BOX IS A TABLE ---
+def make_caption_field(number, box):
+    wrapper = document.createElement("div")
+    wrapper.id = f"caption-fields-{number}"
+    wrapper.className = "caption-fields"
+    wrapper.hidden = box["kind"] != "table"
+    label = document.createElement("label")
+    label.setAttribute("for", f"caption-{number}")
+    label.innerText = "Table caption"
+    field = document.createElement("input")
+    field.setAttribute("type", "text")
+    field.id = f"caption-{number}"
+    field.className = "caption-field"
+    field.setAttribute("data-box", str(number))
+    field.value = get_table_caption(box)
+    wrapper.appendChild(label)
+    wrapper.appendChild(field)
+    return wrapper
+
+# --- show the caption field only if this box is a table, and put the box's saved caption in it ---
+def fill_caption_field(number, box):
+    document.getElementById(f"caption-fields-{number}").hidden = box["kind"] != "table"
+    document.getElementById(f"caption-{number}").value = get_table_caption(box)
+
 # --- fill a box's type dropdown with the types that box can be (Video only if it holds a video address) and pick the current one ---
 def fill_type_picker(select, box):
     select.innerHTML = ""                       # empty out whatever was there
@@ -311,6 +337,7 @@ def make_box_frame(number, box):
     frame.appendChild(toolbar)
     frame.appendChild(preview)
     frame.appendChild(make_video_fields(number, box))   # hidden unless this box is a video
+    frame.appendChild(make_caption_field(number, box))  # hidden unless this box is a table
     frame.appendChild(hint)
     frame.appendChild(editor)
     return frame
@@ -449,6 +476,10 @@ async def fetch_video_title(number):
 @when("input", "#boxes")
 def video_field_typed(event):
     field = event.target
+    if field.classList.contains("caption-field"):            # a table caption: save it into the box right away
+        number = int(field.getAttribute("data-box"))
+        state["boxes"][number - 1] = set_box_caption(state["boxes"][number - 1], field.value)
+        return
     if not field.classList.contains("video-field"):          # not one of ours
         return
     number = int(field.getAttribute("data-box"))
@@ -462,6 +493,12 @@ def video_field_typed(event):
 # --- leaving a video field: redraw that box's preview and recheck Needed Repairs (type_changed hands "change" events here) ---
 def video_field_changed(event):
     field = event.target
+    if field.classList.contains("caption-field"):            # a table caption: redraw that box's preview and recheck Needed Repairs
+        number = int(field.getAttribute("data-box"))
+        document.getElementById(f"preview-{number}").innerHTML = box_to_html(state["boxes"][number - 1])
+        render_issues(state["boxes"])
+        document.getElementById("result").innerText = f"Box {number} table caption updated."
+        return
     if not field.classList.contains("video-field"):          # the editing box fires "change" too; not ours
         return
     number = int(field.getAttribute("data-box"))
@@ -489,6 +526,7 @@ def type_changed(event):
 
     state["boxes"][number - 1] = new_box                     # swap the old box for the new one
     fill_video_fields(number, new_box)                       # a box that just became a video (or stopped being one) shows or hides its fields
+    fill_caption_field(number, new_box)                      # same for a table and its caption
     if not picker.id.startswith("callout-") and picker.value == "video":      # the type dropdown just chose Video
         if get_video_fields(new_box)["title"] == "":
             asyncio.ensure_future(fetch_video_title(number))                  # runs in the background; the page keeps working
@@ -546,6 +584,7 @@ def finish_editing(number):
     fill_type_picker(document.getElementById(f"type-{number}"), new_box)          # the words may have gained or lost a video address
     fill_dressing_picker(document.getElementById(f"callout-{number}"), new_box)   # and the box may no longer wear what it wore
     fill_video_fields(number, new_box)
+    fill_caption_field(number, new_box)
     document.getElementById(f"preview-{number}").innerHTML = box_to_html(new_box)
     set_editing_look(number, False)
     problems = render_issues(state["boxes"])                 # the fix might have cleared (or caused) a problem
