@@ -628,6 +628,30 @@ aside.card:focus-visible {
     padding: 0.4em 0.5em;
 }
 
+/* THE CAPTION FIELD UNDER A TABLE BOX */
+.caption-fields {
+    margin-top: 12px;
+}
+
+.caption-fields[hidden] {
+    display: none;
+}
+
+.caption-fields label {
+    margin: 0 0 4px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    line-height: 1.2;
+}
+
+.caption-fields input {
+    margin: 0;
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 1rem;
+    padding: 0.4em 0.5em;
+}
+
 /* VIDEOS IN THE PREVIEW: THE APP DOESN'T HAVE BOOTSTRAP'S VIDEO RULES OR BRIGHTSPACE'S LINK ICON, SO WE IMITATE THEM */
 .preview .video-wrapper {
     max-width: 640px;
