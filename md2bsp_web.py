@@ -1749,6 +1749,18 @@ def set_box_video(box, title, length, language):
     new_box["video"] = {"title": title, "length": length, "language": language}
     return new_box
 
+# --- A TABLE BOX REMEMBERS ITS CAPTION IN box["caption"]; set_box_caption hands back a changed copy, like set_box_video ---
+
+def get_table_caption(box):
+
+    return box.get("caption", "")
+
+def set_box_caption(box, caption):
+
+    new_box = dict(box)                     # a copy, so the old box is untouched
+    new_box["caption"] = caption
+    return new_box
+
 # --- EVERY VIDEO LINK ON A PAGE NEEDS ITS OWN ID: SWAP THE "#" PLACEHOLDERS FOR 0, 1, 2... IN PAGE ORDER ---
 
 def number_video_links(html):
