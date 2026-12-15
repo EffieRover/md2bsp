@@ -32,6 +32,7 @@
           <section id="paste-screen" class="card">
             <label for="markdown-input" class="visually-hidden">Markdown / Content</label>
             <textarea id="markdown-input" placeholder="Paste your content here"></textarea>
+            <p id="paste-note" class="paste-note" hidden></p>
           </section>
 
           <div id="boxes" tabindex="-1" hidden></div>
@@ -100,36 +101,38 @@
           <h2>How this works</h2>
 
           <ol id="help-paste">
-            <li>Paste your markdown or content into the box.</li>
-            <li>Click <strong>Chunk it</strong>.</li>
-            <li>Your text will be split into boxes, one for each heading, paragraph, or list.</li>
-            <li>The tool expects blank lines between each chunk of items on the page, including between a heading and its paragraph.</li>
+            <li>Paste your content into the box. Copying from Word, Google Docs or a web page works: headings, lists, bold, italic, links and tables come along. Anything that couldn't come along (images, for example) is listed in a note.</li>
+            <li>Click <strong>Chunk it</strong>. Your text will be split into boxes.</li>
             <li>Headings are labeled with hashtags, e.g. # Heading 1, ## Heading 2, etc.</li>
             <li>Lists are labeled with dashes, asterisks, or numbers and a dot, e.g. - item 1, * item 2, 3. numbered item three</li>
-            <li>If your text doesn't match that format, edit it here first.</li>
+            <li>Tables need a header row, then a row of dashes, then the rows, with a | between cells. The first row is always the header.</li>
+            <li>A line that is only a YouTube, Vimeo or Panopto link becomes an embedded video box.</li>
           </ol>
 
           <ol id="help-organize" hidden>
             <li>Each box is one piece of your page.</li>
             <li>Need to split a box? Click [Back], add a blank line where you want the split, and then chunk it again. Going back may erase edits you've made here, so do the big chunking first.</li>
-            <li>Use the first dropdown on each box to change its type (heading, list, paragraph). Use the second dropdown to add dressing (callout, accordion). Full preview is on page 4.</li>
+            <li>Use the first dropdown on each box to change its type (heading, list, table, paragraph, video). Table and Video only appear when it makes sense. Use the second dropdown to add dressing (callout, accordion, tabs). A table can be accordion or tab content, but not a callout. Full preview is on page 4.</li>
+            <li>Merge two paragraphs that belong together by clicking the double arrow; each keeps its own line.</li>
             <li>Spot a typo or vague link? Click [pencil] to edit that box's content, then click [check mark] when you're done.</li>
-            <li>Fix any issues listed below. When the list says "Your page has passed...," you've cleared everything this tool checks for. It does not check for all WCAG and OSCQR requirements.</li>
+            <li>Click [trash] to delete a box. [Undo delete] brings back the last one.</li>
+            <li>Videos have title, length (like 3:29) and language fields under the box. Titles for YouTube and Vimeo are looked up for you; check that they're right.</li>
+            <li>Fix any issues listed below under Needed Repairs. Suggestions are not required. When the list says "Your page has passed...," you've cleared everything this tool checks for. It does not check for all WCAG and OSCQR requirements.</li>
           </ol>
 
           <ol id="help-finish" hidden>
             <li>Fill in <strong>only what applies to this page</strong>. Empty fields don't show up in the result.</li>
-            <li>Before you begin and Materials needed are intended to prepare the student for an activity.</li>
+            <li>Before you start and Materials needed are intended to prepare the student for an activity.</li>
             <li>Most pages need Key terms <strong>or</strong> Guiding questions, not both.</li>
-            <li>External reading, video, and activity times are in minutes. Leave them blank if there's nothing to time.</li>
+            <li>External reading, video, and activity times are in minutes. Leave them blank if there's nothing to time. Video minutes are filled in from the lengths you typed on the Organize page; you can type over them.</li>
             <li>Activity time is your estimate of the time needed <em>if the page contains tasks or instructions</em>.</li>
-            <li>Working towards is intended to capture LOs related to this page.</li>
+            <li><strong>Working toward</strong> is intended to capture LOs related to this page.</li>
           </ol>
 
           <ol id="help-preview" hidden>
             <li>This is a simulation of your finished page. Brightspace adds navigation at the top and footer material at the bottom as well as unique styles. Always double-check your final page there.</li>
-            <li>Anything still listed under Needed Repairs <em>will go out as it is</em>. You can go back and fix it first.</li>
-            <li>Note that <strong>malformed accordions will fall back to plain text</strong>, so watch those carefully.</li>
+            <li>Pick a banner from the dropdown on the right; the preview and the download both use it.</li>
+            <li><strong>Malformed accordions and tabs will fall back to plain text</strong>.</li>
             <li>When ready, click [Download] to save the page to your computer.</li>
             <li>In Brightspace, first go to the module where you want this page. Click [Upload / Create], then [Upload Files] and choose this file.</li>
             <li>Edit the file to rename it and add any final touches.</li>
