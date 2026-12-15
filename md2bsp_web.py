@@ -984,14 +984,10 @@ def table_to_html(box):
         cells = "".join(f'<td style="{cell_style}{divider if position else ""}">{format_inline(cell)}</td>' for position, cell in enumerate(row))
         body_rows.append(f"<tr>{cells}</tr>")
         
-    caption = box.get("caption", "").strip()
-    if caption:
-        region_name = 'aria-labelledby="table-#-caption"'
-        caption_html = (f'<caption id="table-#-caption" style="caption-side: top; padding: .5rem 0; font-weight: bold; '
-                        f'text-align: left; color: inherit;">{escape(caption, quote=False)}</caption>\n')
-    else:
-        region_name = 'aria-label="Table"'                # no caption yet; the region still needs a name
-        caption_html = ""
+    caption = box.get("caption", "").strip() or "Table #"       # a blank caption becomes "Table #"; number_table_ids puts the real number in
+    caption_html = (f'<caption id="table-#-caption" style="caption-side: top; padding: .5rem 0; font-weight: bold; '
+                    f'text-align: left; color: inherit;">{escape(caption, quote=False)}</caption>\n')
+    region_name = 'aria-labelledby="table-#-caption"'
     return (
         f'<div role="region" {region_name} tabindex="0" style="overflow-x: auto; margin: 1rem 0;">\n'
         '<table class="bespoke-table" style="width: 100%; border-collapse: collapse; border-width: 1px; border-style: solid;">\n'
@@ -1778,7 +1774,10 @@ def number_table_ids(html):
 
     count = 1
     while "table-#-caption" in html:
-        html = html.replace("table-#-caption", f"table-{count}-caption", 2)
+        start = html.find("table-#-caption")
+        end = html.find("</caption>", start)                 # this table's piece runs from its wrapper to the end of its caption
+        piece = html[start:end].replace("table-#-caption", f"table-{count}-caption").replace("Table #", f"Table {count}")
+        html = html[:start] + piece + html[end:]
         count += 1
     return html
 
