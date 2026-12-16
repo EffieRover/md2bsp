@@ -226,7 +226,7 @@ def make_caption_field(number, box):
     field.id = f"caption-{number}"
     field.className = "caption-field"
     field.setAttribute("data-box", str(number))
-    field.value = get_table_caption(box)
+    field.value = get_table_caption(box) or "Table #"
     wrapper.appendChild(label)
     wrapper.appendChild(field)
     return wrapper
@@ -234,8 +234,8 @@ def make_caption_field(number, box):
 # --- show the caption field only if this box is a table, and put the box's saved caption in it ---
 def fill_caption_field(number, box):
     document.getElementById(f"caption-fields-{number}").hidden = box["kind"] != "table"
-    document.getElementById(f"caption-{number}").value = get_table_caption(box)
-
+    document.getElementById(f"caption-{number}").value = get_table_caption(box) or "Table #"
+    
 # --- fill a box's type dropdown with the types that box can be (Video only if it holds a video address) and pick the current one ---
 def fill_type_picker(select, box):
     select.innerHTML = ""                       # empty out whatever was there
