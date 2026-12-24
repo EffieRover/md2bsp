@@ -1162,16 +1162,27 @@ def wrap_leader_rows(rows):
         '<!-- callout end -->'
     )
 
+# --- MINUTES AS WORDS: 60 OR LESS STAYS "45 min"; MORE THAN 60 BECOMES "1 hr 15 min" (AN EXACT HOUR IS "2 hr") ---
+
+def format_minutes(minutes):
+
+    if minutes <= 60:
+        return f"{minutes} min"
+    hours, rest = divmod(minutes, 60)
+    if rest == 0:
+        return f"{hours} hr"
+    return f"{hours} hr {rest} min"
+
 # --- THE WORDS FOR THE TIME ROW: READING ALWAYS, THE OTHERS ONLY IF THE INSTRUCTOR GAVE MINUTES ---
 
 def make_time_text(minutes, details):
 
-    pieces = [f"Reading: {minutes} min"]
+    pieces = [f"Reading: {format_minutes(minutes)}"]
     extras = [("external", "External Reading"), ("video", "Video"), ("activity", "Activity")]
     for key, label in extras:
         value = one_line(details.get(key, ""))
         if value.isdigit() and int(value) > 0:    # isdigit keeps out blanks, minus signs, and "abc"
-            pieces.append(f"{label}: {int(value)} min")
+            pieces.append(f"{label}: {format_minutes(int(value))}")
     return " | ".join(pieces)
 
 # --- THE GOLD CARD UNDER THE H1: A TIME ROW ALWAYS, THEN ONE ROW FOR EACH BOX THE INSTRUCTOR FILLED IN ---
