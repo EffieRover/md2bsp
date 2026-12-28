@@ -57,20 +57,19 @@ Nothing built with this tool is sent to, stored in, or hosted by this repo: the 
 
 ## Files
 
-index.html: the web page (the four screens)
-style.css: how the page looks; uses Lato
-main.py: the web page's behavior (buttons, boxes, screens, download)
-md2bsp_web.py: the engine: cleaning, chunking, boxes, HTML, issues, page
-pyscript.toml: tells PyScript where to find md2bsp_web.py and the template
-template_gcc.html: the GCC page template the finished page is built in
-TEMPLATE_VARIABLES.md: what a template must contain, for campuses that want to use their own
-preview_banner.jpg: a stand-in banner image used only if the real banners can't be loaded
-fonts/: Lato web fonts and its license (SIL Open Font License)
-gcc_banners/: temporary repository of GCC images
-.nojekyll: tells GitHub Pages to publish the files as they are
-LICENSE: MIT license, with a note about the GCC template and branding
-README.md: this file, and the one place the project is documented
-Not in the repo: input.md (test input)
+- index.html: the web page (the four screens)
+- style.css: how the page looks; uses Lato
+- main.py: the web page's behavior (buttons, boxes, screens, download)
+- md2bsp_web.py: the engine: cleaning, chunking, boxes, HTML, issues, page
+- pyscript.toml: tells PyScript where to find md2bsp_web.py and the template
+- template_gcc.html: the GCC page template the finished page is built in
+- TEMPLATE_VARIABLES.md: what a template must contain, for campuses that want to use their own
+- preview_banner.jpg: a stand-in banner image used only if the real banners can't be loaded
+- fonts/: Lato web fonts and its license (SIL Open Font License)
+- gcc_banners/: temporary repository of GCC images
+- .nojekyll: tells GitHub Pages to publish the files as they are
+- LICENSE: MIT license, with a note about the GCC template and branding
+- README.md: this file, and the one place the project is documented
 
 ## Known issues
 
@@ -101,11 +100,11 @@ Not in the repo: input.md (test input)
 
 ## Libraries and other materials
 
-Python standard library: asyncio, datetime, html (including html.parser), math, os, re, sys, urllib (including urllib.parse)
-markdown-it-py (MIT license), a Python port of the JavaScript markdown-it, reads the markdown; it is installed from PyPI by micropip each time the page starts
-mdurl (MIT license), installed automatically along with markdown-it-py
-PyScript, release 2025.10.3, loaded from pyscript.net, runs the Python in the browser (through Pyodide); its micropip tool installs markdown-it-py, and its pyfetch function looks up video titles
-Font Awesome 5.9.0 (free), loaded from cdnjs, for the link, callout, video, and page-detail icons in the tool
-Lato font (SIL Open Font License), served from the fonts/ folder
-Banner images are temporarily hosted by GitHub
-The finished page also needs Bootstrap 4.3.1 (CSS and JavaScript), jQuery 3.3.1 (slim), Popper, and Font Awesome 5.9, which the GCC template loads from GCC's shared Brightspace files (see TEMPLATE_VARIABLES.md for the full list)
+- Python standard library: asyncio, datetime, html (including html.parser), math, os, re, sys, urllib (including urllib.parse)
+- markdown-it-py (MIT license), a Python port of the JavaScript markdown-it, reads the markdown; it is installed from PyPI by micropip each time the page starts
+- mdurl (MIT license), installed automatically along with markdown-it-py
+- PyScript, release 2025.10.3, loaded from pyscript.net, runs the Python in the browser (through Pyodide); its micropip tool installs markdown-it-py, and its pyfetch function looks up video titles
+- Font Awesome 5.9.0 (free), loaded from cdnjs, for the link, callout, video, and page-detail icons in the tool
+- Lato font (SIL Open Font License), served from the fonts/ folder
+- Banner images are temporarily hosted by GitHub
+- The finished page also needs Bootstrap 4.3.1 (CSS and JavaScript), jQuery 3.3.1 (slim), Popper, and Font Awesome 5.9, which the GCC template loads from shared Brightspace files (see TEMPLATE_VARIABLES.md for the full list)
