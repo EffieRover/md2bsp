@@ -21,6 +21,7 @@ from md2bsp_web import (
     find_issues,
     find_suggestions,
     find_video,
+    get_campus,
     get_table_caption,
     get_video_fields,
     html_has_structure,
@@ -43,6 +44,14 @@ document.getElementById("status").innerText = "Python is ready."
 document.getElementById("go-button").disabled = False   # Python is ready, so turn the button on
 
 state = {"boxes": [], "screen": "paste"}        # the boxes we're working on; the dropdowns change these
+
+# --- WHICH CAMPUS? THE LINK'S ?campus=KEY PICKS ONE; MISSING, UNKNOWN OR ODD KEYS QUIETLY MEAN GCC ---
+try:
+    campus_key = window.URLSearchParams.new(window.location.search).get("campus")
+except Exception:                                # if the browser can't read the link, GCC it is
+    campus_key = None
+state["campus"] = get_campus(campus_key)
+
 TYPE_LABELS = dict(BOX_TYPE_CHOICES)            # "h2" -> "Heading 2", so we can say it out loud
 CALLOUT_LABELS = {"": "No callout"}             # same idea for callouts: "tip" -> "Tip"
 for value, label, icon_class in CALLOUT_CHOICES:
@@ -728,7 +737,7 @@ def banner_changed(event):
 @when("click", "#download-button")
 def download_page(event):
     try:
-        template = read_file(TEMPLATE_FILE)     # read_file stops the program if the file is missing; catch that one thing
+        template = read_file(state["campus"]["template"])     # read_file stops the program if the file is missing; catch that one thing
     except SystemExit:
         document.getElementById("result").innerText = "Can't find the page template, so nothing was downloaded."
         return
