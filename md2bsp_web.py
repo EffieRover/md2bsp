@@ -1145,7 +1145,7 @@ def calculate_time_on_task(boxes):
     return minutes
 
 # --- PAGE HEADER LIST: TIME ON TASK, MATERIALS, ETC, THAT INSTRUCTOR SHOULD REALLY HAVE ---------------------------------
-# --- three small pieces: one makes a single row, one wraps the rows in the gold callout, one decides which rows exist ---
+# --- three small pieces: one makes a single row, one wraps the rows in the leader callout, one decides which rows exist ---
 # --- right now only the Time row exists; more rows will plug into make_page_leader as we add them ---
 
 def make_leader_row(icon, label, text):
@@ -1177,7 +1177,7 @@ def wrap_leader_rows(rows):
     all_rows = "\n".join(rows)              # human eyes will read this, so one row per line
     return (
         '<!-- callout begin -->\n'
-        '<div class="card card-gold mb-3">\n'
+        '<div class="card card-leader mb-3">\n'
         '<div class="card-body">\n'
         '<ul class="list-unstyled mb-0" style="font-size: 16px;">\n'      # 16px set once, here, for every row
         f'{all_rows}\n'
@@ -1210,7 +1210,7 @@ def make_time_text(minutes, details):
             pieces.append(f"{label}: {format_minutes(int(value))}")
     return " | ".join(pieces)
 
-# --- THE GOLD CARD UNDER THE H1: A TIME ROW ALWAYS, THEN ONE ROW FOR EACH BOX THE INSTRUCTOR FILLED IN ---
+# --- THE LEADER CARD UNDER THE H1: A TIME ROW ALWAYS, THEN ONE ROW FOR EACH BOX THE INSTRUCTOR FILLED IN ---
 
 def make_page_leader(minutes, details=None):
 
