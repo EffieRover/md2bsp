@@ -89,6 +89,31 @@ BANNER_CHOICES = [
     ]),
 ]
 
+# --- THE CAMPUSES: ONE ENTRY EACH; THE LINK'S ?campus=KEY PICKS ONE ---
+# --- a hard-coded list on purpose: the link only ever supplies a KEY, never a file name, and a key that isn't here quietly means gcc ---
+# --- to add a campus: put its template file in the repo, then add one entry here ---
+
+DEFAULT_CAMPUS_KEY = "gcc"
+
+CAMPUSES = {
+    "gcc": {
+        "name": "Genesee Community College",
+        "template": TEMPLATE_FILE,
+        "banner_folder": BANNER_FOLDER,
+        "banner_preview_folder": BANNER_PREVIEW_FOLDER,
+        "default_banner": DEFAULT_BANNER_FILE,
+    },
+}
+
+def get_campus(key):
+
+    key = (key or "").strip().lower()                # no key, odd capitals, stray spaces: all fine
+    if key not in CAMPUSES:
+        key = DEFAULT_CAMPUS_KEY                     # unknown keys, typos and anything sneaky quietly mean gcc
+    campus = dict(CAMPUSES[key])                     # a copy, so nobody changes the list by accident
+    campus["key"] = key
+    return campus
+    
 JUNK_TO_PLAIN = {                           # get rid of Microsoft "smart" bullshit
     "\u201c": '"',                          # curly open double quote
     "\u201d": '"',                          # curly close double quote
