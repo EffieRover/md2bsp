@@ -19,11 +19,13 @@ The goal is consistent, standardized pages free of clutter, easily dressed up as
 - Dressing: something a box wears: a callout, tab title, tab content, or an accordion title or accordion content. The box underneath stays what it was (a list stays a list, etc); the dressing only changes how it is shown.
 - Needed Repairs: the list of things the tool thinks you should fix before you download.
 
-### How it works
+### Behind the scenes
 
-- Phase 1: pull the pasted text apart into chunks and put each chunk in a labeled box. The instructor can relabel boxes, fix typos and links, dress a box up as a callout, mark boxes as accordion titles and accordion content, and turn a video link into a video box. A Finishing Touches screen collects reading, video, and activity minutes, materials needed, key terms, guiding questions, and Week/Unit/Module.
-- Phase 2: convert the boxes into HTML.
-- Phase 3: drop the HTML into the template file and save it. On the web page, Download does this.
+The tool has four screens, numbered 1 to 4 in the bar across the top. Under them, the engine works in three stages:
+
+- Chunking (steps 1 and 2): when you click "Chunk it," the engine pulls the pasted text apart into chunks and puts each one in a labeled box: heading, paragraph, list, table, or video. On the Organize screen you can relabel boxes, fix typos and links, dress a box up as a callout, accordion, or tab, set a table's caption, and turn a video link into a video box.
+- Building the HTML (steps 3 and 4): the Finishing Touches screen collects reading, video, and activity minutes, materials needed, key terms, guiding questions, and Week/Unit/Module. The Preview screen then shows your boxes and those details converted to HTML.
+- Filling the template (Download): the HTML is dropped into the campus template file and saved as the page you upload to Brightspace.
 
 ## How to use it
 
