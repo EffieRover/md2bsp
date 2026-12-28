@@ -1,10 +1,10 @@
-# MD2BSP - Markdown to Brightspace
+# BeSPoke - Markdown to Brightspace
 
 Loy Gross
 
 ## Purpose
 
-MD2BSP turns a Word doc or web page into plain markdown text, which then gets converted into a Brightspace web page that follows a standard Brightspace template (GCC is the default).
+Originally titled MD2BSP, BeSPoke turns a Word doc or web page into plain markdown text, which then gets converted into a Brightspace web page that follows a standard Brightspace template (GCC is the default).
 
 Faculty paste their content into a web page. The tool splits it into boxes (one per heading, paragraph, list, table, or video), shows each box the way it will look on the finished page, and lets the instructor fix labels, typos, and links without descriptive text.
 
@@ -16,7 +16,7 @@ The goal is consistent, standardized pages free of clutter, easily dressed up as
 
 - Chunk: a piece of the raw text (a heading, a paragraph, a list).
 - Box: a chunk after the program has decided what it is and labeled it. This is what you see and fix on the Organize screen.
-- Dressing: something a box wears: a callout, or an accordion title or accordion content. The box underneath stays what it was (a list stays a list); the dressing only changes how it is shown.
+- Dressing: something a box wears: a callout, tab title, tab content, or an accordion title or accordion content. The box underneath stays what it was (a list stays a list, etc); the dressing only changes how it is shown.
 - Needed Repairs: the list of things the tool thinks you should fix before you download.
 
 ### How it works
@@ -43,20 +43,11 @@ The goal is consistent, standardized pages free of clutter, easily dressed up as
 - Tables: the first row is automatically marked as a table header, and every table needs a caption.
 - Videos: every video needs a title and a length typed like 3:29.
 
-### Running the engine from the command line
-
-Only the engine runs this way, not the web page.
-
-Keep template_gcc.html in the same folder as md2bsp_web.py.
-Keep input.md in the same folder as md2bsp_web.py.
-Run: python md2bsp_web.py
-Open output.html and look inside it.
-
 ## Campus Templates, AI, and Privacy
 
-In order to use a campus template, a default blank template file must be hosted in this repo with the campus' permission. Brightspace page templates include stylistic elements such as margins, colors, fonts, page structure, and any other content that your campus has shared such as logos, standard links, or scripts. It holds no instructor data.
+In order to use a campus template, a default blank template file must be hosted in this repo with the campus' permission. Brightspace page templates include stylistic elements such as margins, colors, fonts, page structure, and any other content that your campus has shared such as logos, standard links, or scripts. The template holds no instructor, student, or course data.
 
-If your page includes a YouTube or Vimeo link, the tool makes a direct web lookup request from the matching service with the video's URL or permanent address for the purpose of fetching video titles only. No API keys, accounts, logins, or saved data are involved, and titles are optional: you can type them in yourself.
+If your page includes a YouTube or Vimeo link, the tool sends the video's URL or permanent address to the matching service for the purpose of fetching video titles only. No API keys, accounts, logins, or saved data are involved, and titles are optional: you can type them in yourself.
 
 No AI is used when the tool runs; it is all old-fashioned Python code and libraries. BeSPoke does not call an AI service and your pasted content is never used to prompt or train anything.
 
@@ -81,8 +72,8 @@ Not in the repo: input.md (test input)
 
 ## Known issues
 
-- Blockquotes (code), and images are not built yet. Images may never be built, as it requires separate uploads into Brightspace anyway.
-- Pasting from Word, Google Docs, or a web page keeps only headings, paragraphs, lists, bold, italic, and http/https links. Colors, fonts, and sizes are dropped. Images are left out (the tool says so). Tables become one paragraph per row, with | between cells. Copying from a code editor is left as plain text.
+- Blockquotes / code and images are not built yet. Images may never be built, as they require separate uploads into Brightspace anyway.
+- Pasting from Word, Google Docs, or a web page keeps only headings, paragraphs, lists, tables, bold, italic, and http/https links. Colors, fonts, and sizes are dropped. Images are left out (the tool says so). Copying from a code editor is left as plain text.
 - Clicking Back to step 1 and chunking again may rebuild the boxes from the original pasted text, so relabels and edits made on the Organize screen are lost. (Going back from Preview or Finishing Touches keeps them.)
 - Numbered lists must start with "1. " and bulleted lists with "- " or "* ". Nested lists are not supported (indentation is flattened).
 - Links inside headings are not turned into links or checked.
@@ -92,24 +83,27 @@ Not in the repo: input.md (test input)
 - If an accordion is set up wrongly, the whole accordion collapses to plain boxes until the repairs are made. The preview shows accordions open and cannot show how they open and close.
 - A video's title is looked up from YouTube or Vimeo when the browser allows it; otherwise type it. Lengths are always typed. Panopto links are recognized only on panopto.com addresses and have no title lookup.
 - The preview is a close simulation, not a copy of Brightspace.
-- Functions above have been checked in a live Brightspace course. Vimeo and Panopto videos have not been checked everywhere. GCC banners are hosted on GitHub for now, with plans to convert to a SUNY repository.
+- Features above have been checked in a live Brightspace course. Vimeo and Panopto videos have not been checked everywhere. GCC banners are hosted on GitHub for now, with plans to convert to a SUNY repository.
 - The "Last published" date comes from the browser's clock.
-- The web page needs an internet connection (PyScript, Font Awesome, the fonts, and the video title lookup load from the web).
+- The web page needs an internet connection (PyScript, Font Awesome, markdown-it-py, and the video title lookup load from the web).
 - The command-line run only reads and writes fixed file names (template_gcc.html, input.md, output.html).
 
 ### Planned
 
-Campus codes, so another campus can open index.html?campus=gcc (or its own code) and get its own template. What happens when the code is missing or unknown has not been decided.
-Blockquotes (code), and file upload.
-Recognizing a Word document whose headings are numbered ("1. Some topic," "2. Another topic") and suggesting an accordion.
-More Needed Repairs checks: missing closings, a heading with nothing under it, an accordion lead-in, the same link text pointing to different addresses, typed bullets that should be real lists, large blocks of text, and email addresses typed as plain text.
-A suggestion engine that suggests callouts, accordions, and tabs.
+- Blockquotes / code.
+- Recognizing a Word document whose headings are numbered ("1. Some topic," "2. Another topic") and suggesting an accordion.
+- More Needed Repairs checks: missing closings, a heading with nothing under it, an accordion lead-in, the same link text pointing to different addresses, typed bullets that should be real lists, large blocks of text, and email addresses typed as plain text.
+- A suggestion engine that suggests callouts, accordions, and tabs.
+- Checking into other / non-standard Brightspace dressings.
+- Updating the tool to match New Content Experience
 
 ## Libraries and other materials
 
-Python standard library: asyncio, datetime, html, math, os, re, sys, urllib
-Banner images are temporarily hosted by GitHub
-PyScript (Pyodide), release 2025.10.3, runs the Python in the browser; its pyfetch function looks up video titles
-Font Awesome 5.9.0 (free), loaded from cdnjs, for the link, callout, video, and page-detail icons
+Python standard library: asyncio, datetime, html (including html.parser), math, os, re, sys, urllib (including urllib.parse)
+markdown-it-py (MIT license), a Python port of the JavaScript markdown-it, reads the markdown; it is installed from PyPI by micropip each time the page starts
+mdurl (MIT license), installed automatically along with markdown-it-py
+PyScript, release 2025.10.3, loaded from pyscript.net, runs the Python in the browser (through Pyodide); its micropip tool installs markdown-it-py, and its pyfetch function looks up video titles
+Font Awesome 5.9.0 (free), loaded from cdnjs, for the link, callout, video, and page-detail icons in the tool
 Lato font (SIL Open Font License), served from the fonts/ folder
-The finished page also needs Bootstrap 4.3.1 and Font Awesome 5.9 (see TEMPLATE_VARIABLES.md for the full list)
+Banner images are temporarily hosted by GitHub
+The finished page also needs Bootstrap 4.3.1 (CSS and JavaScript), jQuery 3.3.1 (slim), Popper, and Font Awesome 5.9, which the GCC template loads from GCC's shared Brightspace files (see TEMPLATE_VARIABLES.md for the full list)
