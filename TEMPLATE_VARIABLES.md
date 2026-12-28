@@ -58,7 +58,7 @@ The markup MD2BSP writes is built on Bootstrap and Font Awesome. Without them, a
 - **Bootstrap CSS, version 4.3.1.** The output uses Bootstrap classes such as `card`, `card-body`, `card-header`, `collapse`, `accordion`, `embed-responsive`, `d-flex`, `mb-3`, `text-center`, and `sr-only`.
 - **Font Awesome CSS, free version 5.9.** Icons are written as `fas fa-...` (for example the external-link icon on links and the callout icons). Font Awesome 6 uses different names and syntax, so don't swap it in.
 - **The scripts at the bottom of the template**: jQuery (slim), Popper, and Bootstrap's JavaScript. Accordions and tooltips need them. Keep the `<p>` that wraps them.
-- **Some campus classes.** The output also uses `card-graphic`, `card-gold`, `card-icon`, `video-wrapper`, `video-text`, and `new-window`. GCC's template styles these with its own template CSS and the `<style>` block in its head. Your template needs CSS that defines them, or those pieces will show up unstyled. (The tool writes these class names. Which GCC stylesheet defines each one hasn't been checked yet.)
+- **Some campus classes.** The output also uses `card-graphic`, `card-leader`, `card-icon`, `video-wrapper`, `video-text`, and `new-window`. GCC's template styles these with its own template CSS and the `<style>` block in its head. Your template needs CSS that defines them, or those pieces will show up unstyled. (The tool writes these class names. Which GCC stylesheet defines each one hasn't been checked yet.)
 
 The easiest path is to start from the GCC template, keep everything above, and change only the items in the next section.
 
