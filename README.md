@@ -6,9 +6,9 @@ Loy Gross
 
 Originally titled MD2BSP, BeSPoke turns a Word doc or web page into plain markdown text, which then gets converted into a Brightspace web page that follows a standard Brightspace template (GCC is the default).
 
-Faculty paste their content into a web page. The tool splits it into boxes (one per heading, paragraph, list, table, or video), shows each box the way it will look on the finished page, and lets the instructor fix labels, typos, and links without descriptive text.
+Faculty paste their content into a web page. The tool splits it into boxes (one per heading, paragraph, list, table, or video), shows each box the way it will look on the finished page, and lets the instructor fix labels, typos, and links without descriptive text. Tables and videos include appropriate reminders regarding titles, length, heading, caption, and direct linking to match WCAG standards. Faculty can also dress each box up as a callout, an accordion, or a tab. 
 
-Faculty can also dress each box up as a callout, an accordion, or a video. A last screen collects the best-practice extras that belong at the top and bottom of every page. Then the instructor downloads a finished page, ready to upload directly to Brightspace.
+A final screen collects the best-practice extras that belong at the top and bottom of every page, such as activity length, needed materials, or references to specific learning outcomes. Then the instructor downloads a finished page, ready to upload directly to Brightspace.
 
 The goal is consistent, standardized pages free of clutter, easily dressed up as key points or logical organizations, instead of one-off copy-and-pasted conversions. Students get pages built the same way every time, and instructors and instructional designers get a quick path to making them. Other campuses can adapt the tool to their own template (see TEMPLATE_VARIABLES.md).
 
@@ -40,10 +40,11 @@ The tool has four screens, numbered 1 to 4 in the bar across the top. Under them
 
 - Links: text that is empty, only the site name or web address, a vague phrase ("click here," "here," "read more"), or only a number like [1]. A bare web address becomes a site-name placeholder, and the tool flags it until a human writes better words.
 - Headings: no Heading 1, more than one Heading 1, and skipped levels (a Heading 2 followed by a Heading 4).
-- Bold lines that look like headings: a paragraph that is nothing but one bold phrase.
+- Bold lines that look like headings: a paragraph that is nothing but one bold phrase is flagged as a potential heading.
 - Accordions: every title needs content, and every content box needs a title.
+- Tabs: every title needs content, and every content box needs a title.
 - Tables: the first row is automatically marked as a table header, and every table needs a caption.
-- Videos: every video needs a title and a length typed like 3:29.
+- Videos: every video needs a title and a length typed like 3:29. A direct link is provided.
 
 ## Campus Templates, AI, and Privacy
 
