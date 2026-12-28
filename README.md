@@ -4,9 +4,9 @@ Loy Gross
 
 ## Purpose
 
-MD2BSP turns a Word doc or web page into plain markdown text, which then gets converted into a Brightspace web page that follows the standard GCC template.
+MD2BSP turns a Word doc or web page into plain markdown text, which then gets converted into a Brightspace web page that follows a standard Brightspace template (GCC is the default).
 
-Faculty paste their content into a web page. The tool splits it into boxes (one per heading, paragraph, list, or video), shows each box the way it will look on the finished page, and lets the instructor fix labels, typos, and links without descriptive text.
+Faculty paste their content into a web page. The tool splits it into boxes (one per heading, paragraph, list, table, or video), shows each box the way it will look on the finished page, and lets the instructor fix labels, typos, and links without descriptive text.
 
 Faculty can also dress each box up as a callout, an accordion, or a video. A last screen collects the best-practice extras that belong at the top and bottom of every page. Then the instructor downloads a finished page, ready to upload directly to Brightspace.
 
@@ -40,6 +40,7 @@ The goal is consistent, standardized pages free of clutter, easily dressed up as
 - Headings: no Heading 1, more than one Heading 1, and skipped levels (a Heading 2 followed by a Heading 4).
 - Bold lines that look like headings: a paragraph that is nothing but one bold phrase.
 - Accordions: every title needs content, and every content box needs a title.
+- Tables: the first row is automatically marked as a table header, and every table needs a caption.
 - Videos: every video needs a title and a length typed like 3:29.
 
 ### Running the engine from the command line
@@ -50,6 +51,16 @@ Keep template_gcc.html in the same folder as md2bsp_web.py.
 Keep input.md in the same folder as md2bsp_web.py.
 Run: python md2bsp_web.py
 Open output.html and look inside it.
+
+## Campus Templates, AI, and Privacy
+
+In order to use a campus template, a default blank template file must be hosted in this repo with the campus' permission. Brightspace page templates include stylistic elements such as margins, colors, fonts, page structure, and any other content that your campus has shared such as logos, standard links, or scripts. It holds no instructor data.
+
+If your page includes a YouTube or Vimeo link, the tool makes a direct web lookup request from the matching service with the video's URL or permanent address for the purpose of fetching video titles only. No API keys, accounts, logins, or saved data are involved, and titles are optional: you can type them in yourself.
+
+No AI is used when the tool runs; it is all old-fashioned Python code and libraries. BeSPoke does not call an AI service and your pasted content is never used to prompt or train anything.
+
+Nothing built with this tool is sent to, stored in, or hosted by this repo: the tool runs in your local browser, and the finished page downloads to your own computer. The page does load its own code libraries, fonts, and banner images from public servers; your pasted content is not part of those requests.
 
 ## Files
 
@@ -70,50 +81,29 @@ Not in the repo: input.md (test input)
 
 ## Known issues
 
-Tabs, tables, blockquotes, and images are not built yet. Pasting from Word, Google Docs, or a web page keeps only headings, paragraphs, lists, bold, italic, and http/https links. Colors, fonts, and sizes are dropped. Images are left out (the tool says so). Tables become one paragraph per row, with | between cells. Bold and italic together comes out bold only. Copying from a code editor is left as plain text.
-Clicking Back to step 1 and chunking again rebuilds the boxes from the original pasted text, so relabels and edits made on the Organize screen are lost. (Going back from Preview or Finishing Touches keeps them.)
-Numbered lists must start with "1. " and bulleted lists with "- " or "* ". Nested lists are not supported (indentation is flattened).
-Links inside headings are not turned into links or checked.
-Only http:// and https:// links are recognized, and a web address that ends with ")" can be cut short.
-A heading glued to its paragraph with no blank line stays one heading box.
-Underscores for italics are not supported (asterisks only).
-Headings deeper than H4 (##### and ######) become H4.
-Typing both in markdown writes crossed tags that Brightspace quietly corrects.
-If an accordion is set up wrongly, the whole accordion exports as plain boxes until the repairs are made. The preview shows accordions open and cannot show how they open and close.
-A video's title is looked up from YouTube or Vimeo when the browser allows it; otherwise type it. Lengths are always typed. Panopto links are recognized only on panopto.com addresses and have no title lookup.
-The preview is a close simulation, not a copy of Brightspace.
-A downloaded page, a callout, an accordion, and a YouTube video have been checked in a live Brightspace course. Vimeo and Panopto videos and the rest of the page have not been checked everywhere. GCC banners are hosted on GitHub for now, and a downloaded page that uses one has not been confirmed to show it in a live Brightspace course.
-The "Last published" date comes from the browser's clock.
-The web page needs an internet connection (PyScript, Font Awesome, the fonts, and the video title lookup load from the web).
-The command-line run only reads and writes fixed file names (template_gcc.html, input.md, output.html).
+- Blockquotes (code), and images are not built yet. Images may never be built, as it requires separate uploads into Brightspace anyway.
+- Pasting from Word, Google Docs, or a web page keeps only headings, paragraphs, lists, bold, italic, and http/https links. Colors, fonts, and sizes are dropped. Images are left out (the tool says so). Tables become one paragraph per row, with | between cells. Copying from a code editor is left as plain text.
+- Clicking Back to step 1 and chunking again may rebuild the boxes from the original pasted text, so relabels and edits made on the Organize screen are lost. (Going back from Preview or Finishing Touches keeps them.)
+- Numbered lists must start with "1. " and bulleted lists with "- " or "* ". Nested lists are not supported (indentation is flattened).
+- Links inside headings are not turned into links or checked.
+- Only http:// and https:// links are recognized, and a web address that ends with ")" can be cut short.
+- Underscores for italics are not supported (asterisks only).
+- Headings deeper than H4 (##### and ######) become H4.
+- If an accordion is set up wrongly, the whole accordion collapses to plain boxes until the repairs are made. The preview shows accordions open and cannot show how they open and close.
+- A video's title is looked up from YouTube or Vimeo when the browser allows it; otherwise type it. Lengths are always typed. Panopto links are recognized only on panopto.com addresses and have no title lookup.
+- The preview is a close simulation, not a copy of Brightspace.
+- Functions above have been checked in a live Brightspace course. Vimeo and Panopto videos have not been checked everywhere. GCC banners are hosted on GitHub for now, with plans to convert to a SUNY repository.
+- The "Last published" date comes from the browser's clock.
+- The web page needs an internet connection (PyScript, Font Awesome, the fonts, and the video title lookup load from the web).
+- The command-line run only reads and writes fixed file names (template_gcc.html, input.md, output.html).
 
 ### Planned
 
 Campus codes, so another campus can open index.html?campus=gcc (or its own code) and get its own template. What happens when the code is missing or unknown has not been decided.
-Tabs, blockquotes, tables, and images (with an image alt text check), and file upload.
+Blockquotes (code), and file upload.
 Recognizing a Word document whose headings are numbered ("1. Some topic," "2. Another topic") and suggesting an accordion.
 More Needed Repairs checks: missing closings, a heading with nothing under it, an accordion lead-in, the same link text pointing to different addresses, typed bullets that should be real lists, large blocks of text, and email addresses typed as plain text.
 A suggestion engine that suggests callouts, accordions, and tabs.
-Carrying relabels and edits back when the instructor goes Back to step 1.
-A generic template for people outside GCC.
-
-### Changes from plan
-
-Added: the Organize screen with a type dropdown, a live preview, and an Edit/Done button on each box, plus the "Needed Repairs" list, which stays in view as you scroll.
-Added: a callout dropdown. A callout dresses up an existing box (a list stays a list) in a blue card with an icon, picked from eight choices.
-Added: accordions. The same dropdown marks a heading as an accordion title and a box as accordion content; marking a title marks the next box as its content. Neighbors form one accordion.
-Added: videos (YouTube, Vimeo, Panopto) as a box type, with title, length, and language fields, an automatic title when possible, and video minutes added up on Finishing Touches.
-Added: a Finishing Touches screen for the top-of-page items (time, before you start, materials needed, key terms, guiding questions, working toward) and the bottom-of-page line (Week/Unit/Module and Last published).
-Added: Preview (with a stand-in banner and the template's margins) and Download.
-Added: paste conversion. Copied Word, Google Docs, and web content becomes markdown before it is chunked.
-Added: a delete button on each box, with a one-level Undo delete.
-Added: a banner menu on Preview, with groups for SUNY defaults and GCC banners. The download uses the one you pick.
-Added: the downloaded file name starts with W, U, or M and the number (W11-, M02-) when a Week, Unit, or Module is chosen.
-Added: more Needed Repairs checks (vague and numbered link text, heading structure, bold lines that look like headings).
-Changed: a bare link used to become "missing text." It now becomes the site name, and the tool flags it until a human writes better words.
-Changed: headings stop at H4. Deeper headings become H4.
-Changed: typed-out no-break spaces ( ) are removed from pasted text.
-Not yet done from the plan: tabs, tables, blockquotes, images, and file upload.
 
 ## Libraries and other materials
 
